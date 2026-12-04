@@ -1,44 +1,36 @@
 "use client";
 
-import { FC, useEffect, useState } from "react";
-import styles from "./Header.module.scss";
-import { sit } from "./util";
+import { useState } from "react";
+import styles from "./Header.module.css";
 
-type AnimationState = "init" | "animating" | "done";
-
-export const HeaderLogo: FC = () => {
-    const [animationState, setAnimationState] =
-        useState<AnimationState>("init");
-
-    useEffect(() => {
-        if (animationState === "done") {
-            setAnimationState("init");
-        }
-    }, [animationState]);
-
-    const begin = () =>
-        setAnimationState((x) => (x === "init" ? "animating" : x));
+export function HeaderLogo() {
+    const [animating, setAnimating] = useState(false);
+    const begin = () => setAnimating(true);
 
     return (
-        <svg
-            className="w-48 h-48 md:w-64 md:h-64"
-            viewBox="0 0 100 100"
+        <button
+            type="button"
+            aria-label="ロゴを回転"
             onMouseEnter={begin}
             onClick={begin}
+            className="cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-300"
         >
-            <g className={`${styles.logo}`}>
-                <polygon
-                    className={sit(
-                        animationState === "animating",
-                        styles["rotate-on-hover"],
-                    )}
-                    points="50,5 95,50 50,95 5,50"
-                    stroke="white"
-                    strokeWidth="1"
-                    fill="none"
-                    onAnimationEnd={() => setAnimationState("done")}
-                />
-            </g>
-        </svg>
+            <svg
+                aria-hidden="true"
+                className="h-48 w-48 md:h-64 md:w-64"
+                viewBox="0 0 100 100"
+            >
+                <g className={styles.logo}>
+                    <polygon
+                        className={animating ? styles.rotateOnHover : undefined}
+                        points="50,5 95,50 50,95 5,50"
+                        stroke="currentColor"
+                        strokeWidth="1"
+                        fill="none"
+                        onAnimationEnd={() => setAnimating(false)}
+                    />
+                </g>
+            </svg>
+        </button>
     );
-};
+}

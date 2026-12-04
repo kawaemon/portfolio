@@ -1,29 +1,20 @@
-import React, { FC, ReactNode } from "react";
-import styles from "./Skills.module.css";
+import type { ReactNode } from "react";
 import { ExternalLink } from "./base/ExternalLink";
 
-namespace Card {
-    export type Props = {
-        children: ReactNode;
-    };
-}
-
-const Card: FC<Card.Props> = ({ children }) => {
+function Card({ children }: { children: ReactNode }) {
     return (
-        <section
-            className={`p-4 bg-gray-800 rounded-md w-full ${styles.cardWidth}`}
-        >
+        <section className="w-full rounded-md bg-gray-800 p-4">
             {children}
         </section>
     );
-};
+}
 
-export const Skills: FC = () => {
+export function Skills() {
     return (
         <section className="max-w-full">
             <h3>できること</h3>
             {/* できることはスキルだけの紹介にとどめて、作品紹介は別の場所に分けてタグ付けする形がいい気がするな。このままだと技術と作品が many-to-1 だとこまる。 */}
-            <div className="flex flex-wrap gap-2">
+            <div className="grid gap-2 sm:grid-cols-2">
                 <Card>
                     <h4>Rust</h4>
                     <p className="text-gray-400">
@@ -111,4 +102,4 @@ export const Skills: FC = () => {
             </div>
         </section>
     );
-};
+}

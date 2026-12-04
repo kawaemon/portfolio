@@ -1,4 +1,4 @@
-import React, { FC, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 interface Props {
     children: ReactNode;
@@ -7,14 +7,16 @@ interface Props {
     label: string;
 }
 
-export const ExternalLink: FC<Props> = (props) => (
-    <a
-        className={props.className ?? "" + " underline break-keep"}
-        target="_blank"
-        rel="noopener noreferrer"
-        href={props.href}
-        aria-label={props.label}
-    >
-        {props.children}
-    </a>
-);
+export function ExternalLink(props: Props) {
+    return (
+        <a
+            className={`underline break-keep ${props.className ?? ""}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            href={props.href}
+            aria-label={props.label}
+        >
+            {props.children}
+        </a>
+    );
+}

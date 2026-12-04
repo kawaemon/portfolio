@@ -1,12 +1,11 @@
-import React, { FC } from "react";
 import Link from "next/link";
-import { Twitter, GitHub, Key, Tool } from "react-feather";
+import { FiTwitter, FiGithub, FiKey, FiTool } from "react-icons/fi";
 
-import styles from "./Header.module.scss";
+import styles from "./Header.module.css";
 import { HeaderLogo } from "./HeaderLogo";
 import { ExternalLink } from "./base/ExternalLink";
 
-export const Header: FC = () => {
+export function Header() {
     return (
         <header className="w-full h-screen space-y-6 flex flex-col items-center justify-center bg-gray-900 text-white">
             <HeaderLogo />
@@ -25,7 +24,7 @@ export const Header: FC = () => {
                             href="https://twitter.com/kawason0708"
                             label="かわえもんの Twitter アカウントへのリンク"
                         >
-                            <Twitter size={30} />
+                            <FiTwitter size={30} aria-hidden="true" />
                         </ExternalLink>
                     </li>
                     <li>
@@ -33,7 +32,7 @@ export const Header: FC = () => {
                             href="https://github.com/kawaemon"
                             label="かわえもんの GitHub アカウントへのリンク"
                         >
-                            <GitHub size={30} />
+                            <FiGithub size={30} aria-hidden="true" />
                         </ExternalLink>
                     </li>
                     <li>
@@ -41,7 +40,7 @@ export const Header: FC = () => {
                             href="https://keybase.io/kawaemon"
                             label="かわえもんの Keybase アカウントへのリンク"
                         >
-                            <Key size={30} />
+                            <FiKey size={30} aria-hidden="true" />
                         </ExternalLink>
                     </li>
                     <li>
@@ -50,11 +49,11 @@ export const Header: FC = () => {
                             aria-label="Toolbox"
                             title="Toolbox"
                         >
-                            <Tool size={30} />
+                            <FiTool size={30} aria-hidden="true" />
                         </Link>
                     </li>
                 </ul>
             </div>
         </header>
     );
-};
+}

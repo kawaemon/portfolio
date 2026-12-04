@@ -1,9 +1,9 @@
 @import "tailwindcss";
-@plugin 'tailwind-scrollbar';
 
 html {
     @apply bg-gray-900 font-sans text-gray-300;
-    @apply scrollbar-thin scrollbar-track-transparent scrollbar-thumb-gray-700;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gray-700) transparent;
 }
 
 h3 {
