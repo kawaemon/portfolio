@@ -23,7 +23,7 @@ export default function Toolbox() {
                             className="flex h-32 items-center justify-center font-mono text-2xl text-gray-400"
                         >
                             192.168.8.84
-                            <span className="text-sky-300">/24</span>
+                            <span className="text-sky-300">/29</span>
                         </span>
                         <span className="flex items-center justify-between border-t border-gray-700 pt-4 font-semibold text-white">
                             IP Address Calculator{" "}
