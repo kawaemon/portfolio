@@ -8,6 +8,35 @@ export function History() {
             <Table>
                 {[
                     [
+                        "2026年09月",
+                        <>
+                            ICT トラブルシューティングコンテスト 2026
+                            一次予選にチーム出場、8 / 47 位{" "}
+                            <ExternalLink
+                                href="https://icttoracon.net/archives/10876"
+                                label="ICTSC 2026 一次予選結果"
+                            >
+                                [予選結果]
+                            </ExternalLink>
+                        </>,
+                    ],
+                    [
+                        "2026年08月",
+                        "CA Tech JOB のインターンに SRE として1ヶ月参加",
+                    ],
+                    [
+                        "2026年08月",
+                        <>
+                            C2C CTF 2026 に参加（インドネシア・バリ）{" "}
+                            <ExternalLink
+                                href="https://c2c-ctf2026.ui.ac.id/"
+                                label="C2C CTF 2026 公式サイト"
+                            >
+                                [公式サイト]
+                            </ExternalLink>
+                        </>,
+                    ],
+                    [
                         "2026年07月",
                         <>
                             JANOG58 NOC にて L2/L3
