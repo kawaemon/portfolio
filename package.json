@@ -2,7 +2,7 @@
     "name": "portfolio",
     "license": "MIT",
     "dependencies": {
-        "ip-address": "^10.7.6",
+        "ip-address": "^10.7.7",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-feather": "^2.0.10",
@@ -14,10 +14,10 @@
         "@types/node": "^26.6.11",
         "@types/react": "^19.3.3",
         "@types/react-dom": "^19.3.0",
-        "next": "^16.4.6",
-        "oxfmt": "^0.80.0",
-        "oxlint": "^1.95.0",
-        "postcss": "^8.5.33",
+        "next": "^16.5.0",
+        "oxfmt": "^0.81.0",
+        "oxlint": "^1.96.0",
+        "postcss": "^8.5.34",
         "sass": "^1.108.2",
         "tailwind-scrollbar": "^4.0.2",
         "typescript": "~7.0.2"
