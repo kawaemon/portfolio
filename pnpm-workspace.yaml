@@ -1,2 +1,4 @@
-onlyBuiltDependencies:
-  - sharp
+minimumReleaseAge: 0
+allowBuilds:
+  "@parcel/watcher": true
+  sharp: true
