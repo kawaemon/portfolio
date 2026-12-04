@@ -26,7 +26,7 @@
         "fmt": "oxfmt app",
         "lint": "oxlint --deny-warnings app"
     },
-    "packageManager": "pnpm@11.29.0",
+    "packageManager": "pnpm@12.26.0",
     "private": true,
     "engines": {
         "node": ">=20.9.0"
