@@ -20,7 +20,7 @@ export default function Toolbox() {
                     >
                         <span
                             aria-hidden="true"
-                            className="block py-8 text-center font-mono text-2xl text-gray-400"
+                            className="flex h-32 items-center justify-center font-mono text-2xl text-gray-400"
                         >
                             192.168.8.84
                             <span className="text-sky-300">/24</span>
@@ -30,6 +30,32 @@ export default function Toolbox() {
                             <span aria-hidden="true">→</span>
                         </span>
                     </Link>
+                </li>
+                <li>
+                    <a
+                        href="https://kawaemon.github.io/ios-xr-switch-config-builder/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group block rounded-lg border border-gray-700 p-5 hover:border-gray-400 focus-visible:outline-2 focus-visible:outline-offset-4"
+                    >
+                        <div
+                            aria-hidden="true"
+                            className="flex h-32 items-center font-mono text-xs text-gray-400"
+                        >
+                            <pre className="whitespace-pre-wrap break-all">
+                                <span className="text-sky-300">l2vpn</span>
+                                {"\n  bridge group VLAN\n    "}
+                                <span className="text-sky-300">
+                                    bridge-domain VLAN300
+                                </span>
+                                {"\n      interface FortyGigE0/0/0/46.300"}
+                            </pre>
+                        </div>
+                        <span className="flex items-center justify-between border-t border-gray-700 pt-4 font-semibold text-white">
+                            IOS XR Switch Config Builder{" "}
+                            <span aria-hidden="true">↗</span>
+                        </span>
+                    </a>
                 </li>
             </ul>
         </main>
