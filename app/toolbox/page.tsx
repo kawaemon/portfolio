@@ -32,6 +32,25 @@ export default function Toolbox() {
                     </Link>
                 </li>
                 <li>
+                    <Link
+                        href="/toolbox/slideshow"
+                        className="group block rounded-lg border border-gray-700 p-5 hover:border-gray-400 focus-visible:outline-2 focus-visible:outline-offset-4"
+                    >
+                        <span
+                            aria-hidden="true"
+                            className="flex h-32 items-center justify-center gap-3 text-gray-400"
+                        >
+                            <span className="flex h-16 w-24 items-center justify-center rounded border border-gray-600 text-2xl text-sky-300">
+                                ▶
+                            </span>
+                            <span className="text-xs">1 / 12</span>
+                        </span>
+                        <span className="flex items-center justify-between border-t border-gray-700 pt-4 font-semibold text-white">
+                            Slideshow <span aria-hidden="true">→</span>
+                        </span>
+                    </Link>
+                </li>
+                <li>
                     <a
                         href="https://kawaemon.github.io/ios-xr-switch-config-builder/"
                         target="_blank"

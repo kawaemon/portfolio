@@ -11,6 +11,7 @@ import {
     useLightboxState,
     type RenderSlideProps,
     type Slide,
+    type SlideImage,
 } from "yet-another-react-lightbox";
 
 import image1 from "../../public/touring/1.webp";
@@ -38,9 +39,11 @@ export default function TouringLightbox({
     );
 }
 
-function isNextJsImage(
-    slide: Slide,
-): slide is Slide & { width: number; height: number; blurDataURL?: string } {
+function isNextJsImage(slide: Slide): slide is SlideImage & {
+    width: number;
+    height: number;
+    blurDataURL?: string;
+} {
     return (
         isImageSlide(slide) &&
         typeof slide.width === "number" &&
