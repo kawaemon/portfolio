@@ -2,10 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { type ChangeEvent, type DragEvent, useEffect, useState } from "react";
+import type { Slide } from "yet-another-react-lightbox";
 import type { TransitionMode } from "./SlideshowLightbox";
 import {
     buildSlidesFromFiles,
     extractFilesFromDataTransfer,
+    shuffleSlides,
     type LoadedSlides,
 } from "./files";
 
@@ -23,6 +25,7 @@ const TRANSITION_OPTIONS: readonly { value: TransitionMode; label: string }[] =
 
 export function SlideshowTool() {
     const [loaded, setLoaded] = useState<LoadedSlides | null>(null);
+    const [orderedSlides, setOrderedSlides] = useState<readonly Slide[]>([]);
     const [open, setOpen] = useState(false);
     const [dragging, setDragging] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -30,6 +33,7 @@ export function SlideshowTool() {
     const [transition, setTransition] = useState<TransitionMode>("slide");
     const [intervalSeconds, setIntervalSeconds] = useState(5);
     const [transitionMs, setTransitionMs] = useState(500);
+    const [shuffle, setShuffle] = useState(false);
 
     useEffect(() => {
         return () => {
@@ -37,10 +41,10 @@ export function SlideshowTool() {
         };
     }, [loaded]);
 
-    function loadFiles(files: readonly File[]) {
+    function loadFiles(files: readonly File[], sourceLabel?: string | null) {
         if (files.length === 0) return;
 
-        const next = buildSlidesFromFiles(files);
+        const next = buildSlidesFromFiles(files, sourceLabel);
         if (next.slides.length === 0) {
             next.cleanup();
             setError("対応する画像・動画ファイルが見つかりませんでした。");
@@ -49,6 +53,23 @@ export function SlideshowTool() {
 
         setError(null);
         setLoaded(next);
+        setOrderedSlides(shuffle ? shuffleSlides(next.slides) : next.slides);
+        setOpen(true);
+    }
+
+    function handleShuffleChange(checked: boolean) {
+        setShuffle(checked);
+        if (loaded) {
+            setOrderedSlides(
+                checked ? shuffleSlides(loaded.slides) : loaded.slides,
+            );
+        }
+    }
+
+    function handlePlay() {
+        if (loaded && shuffle) {
+            setOrderedSlides(shuffleSlides(loaded.slides));
+        }
         setOpen(true);
     }
 
@@ -61,13 +82,16 @@ export function SlideshowTool() {
     async function handleDrop(event: DragEvent<HTMLDivElement>) {
         event.preventDefault();
         setDragging(false);
-        const files = await extractFilesFromDataTransfer(event.dataTransfer);
-        loadFiles(files);
+        const { files, sourceLabel } = await extractFilesFromDataTransfer(
+            event.dataTransfer,
+        );
+        loadFiles(files, sourceLabel);
     }
 
     function handleClear() {
         setOpen(false);
         setLoaded(null);
+        setOrderedSlides([]);
         setError(null);
     }
 
@@ -120,28 +144,44 @@ export function SlideshowTool() {
                 </p>
             )}
 
-            {loaded && (
-                <div className="flex flex-wrap items-center justify-between gap-3 border-y border-gray-700 py-3 text-sm">
-                    <span>
-                        {loaded.slides.length} 件（
-                        {[
-                            loaded.imageCount > 0 &&
-                                `画像 ${loaded.imageCount}`,
-                            loaded.videoCount > 0 &&
-                                `動画 ${loaded.videoCount}`,
-                        ]
-                            .filter(Boolean)
-                            .join("・")}
-                        ）
-                    </span>
-                    <div className="flex gap-2">
-                        <button
-                            type="button"
-                            onClick={() => setOpen(true)}
-                            className="cursor-pointer rounded-md border border-gray-500 px-3 py-1.5 text-white hover:border-gray-300"
-                        >
-                            再生
-                        </button>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-gray-700 py-3 text-sm">
+                <div className="min-w-0">
+                    {loaded ? (
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            {loaded.sourceLabel && (
+                                <span className="truncate font-semibold text-white">
+                                    {loaded.sourceLabel}
+                                </span>
+                            )}
+                            <span className="text-gray-300">
+                                {loaded.slides.length} 件（
+                                {[
+                                    loaded.imageCount > 0 &&
+                                        `画像 ${loaded.imageCount}`,
+                                    loaded.videoCount > 0 &&
+                                        `動画 ${loaded.videoCount}`,
+                                ]
+                                    .filter(Boolean)
+                                    .join("・")}
+                                ）
+                            </span>
+                        </div>
+                    ) : (
+                        <span className="text-gray-400">
+                            未選択（ファイルまたはフォルダを選択してください）
+                        </span>
+                    )}
+                </div>
+                <div className="flex shrink-0 gap-2">
+                    <button
+                        type="button"
+                        disabled={!loaded}
+                        onClick={handlePlay}
+                        className="rounded-md border border-sky-300/70 bg-sky-300/15 px-3 py-1.5 font-medium text-sky-200 enabled:cursor-pointer enabled:hover:border-sky-300 enabled:hover:bg-sky-300/25 disabled:border-gray-700 disabled:bg-transparent disabled:text-gray-500"
+                    >
+                        再生
+                    </button>
+                    {loaded && (
                         <button
                             type="button"
                             onClick={handleClear}
@@ -149,9 +189,9 @@ export function SlideshowTool() {
                         >
                             クリア
                         </button>
-                    </div>
+                    )}
                 </div>
-            )}
+            </div>
 
             <div className="grid gap-4 sm:grid-cols-3">
                 <div>
@@ -235,11 +275,23 @@ export function SlideshowTool() {
                 </div>
             </div>
 
+            <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
+                <input
+                    type="checkbox"
+                    checked={shuffle}
+                    onChange={(event) =>
+                        handleShuffleChange(event.target.checked)
+                    }
+                    className="h-4 w-4 accent-sky-300"
+                />
+                シャッフル
+            </label>
+
             {loaded && (
                 <SlideshowLightbox
                     open={open}
                     close={() => setOpen(false)}
-                    slides={loaded.slides}
+                    slides={orderedSlides}
                     transition={transition}
                     intervalMs={safeIntervalMs}
                     transitionMs={safeTransitionMs}

@@ -28,12 +28,13 @@ export default function SlideshowLightbox({
     intervalMs,
     transitionMs,
 }: SlideshowLightboxProps) {
-    const className =
-        transition === "fade"
-            ? styles.fade
-            : transition === "zoom"
-              ? styles.zoom
-              : undefined;
+    const className = [
+        styles.fitScreen,
+        transition === "fade" && styles.fade,
+        transition === "zoom" && styles.zoom,
+    ]
+        .filter(Boolean)
+        .join(" ");
 
     const swipeDuration = transition === "slide" ? transitionMs : 0;
 
@@ -43,6 +44,7 @@ export default function SlideshowLightbox({
             close={close}
             slides={slides}
             className={className}
+            carousel={{ padding: 0 }}
             plugins={[Slideshow, Fullscreen, Counter, Video]}
             slideshow={{ autoplay: true, delay: intervalMs }}
             animation={{

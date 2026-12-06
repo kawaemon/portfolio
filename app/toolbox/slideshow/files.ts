@@ -45,10 +45,33 @@ export interface LoadedSlides {
     slides: Slide[];
     imageCount: number;
     videoCount: number;
+    sourceLabel: string | null;
     cleanup: () => void;
 }
 
-export function buildSlidesFromFiles(files: readonly File[]): LoadedSlides {
+function detectSourceLabel(files: readonly File[]): string | null {
+    const folders = new Set(
+        files
+            .map((file) => {
+                const slash = file.webkitRelativePath.indexOf("/");
+                return slash > 0 ? file.webkitRelativePath.slice(0, slash) : "";
+            })
+            .filter(Boolean),
+    );
+    if (folders.size === 1) {
+        const [folder] = folders;
+        return `フォルダ: ${folder}`;
+    }
+    if (files.length === 1) {
+        return files[0].name;
+    }
+    return null;
+}
+
+export function buildSlidesFromFiles(
+    files: readonly File[],
+    fallbackSourceLabel?: string | null,
+): LoadedSlides {
     const supported = files
         .map((file) => ({ file, kind: getMediaKind(file) }))
         .filter(
@@ -96,10 +119,16 @@ export function buildSlidesFromFiles(files: readonly File[]): LoadedSlides {
         };
     });
 
+    const sourceLabel =
+        detectSourceLabel(supported.map(({ file }) => file)) ??
+        fallbackSourceLabel ??
+        null;
+
     return {
         slides,
         imageCount,
         videoCount,
+        sourceLabel,
         cleanup: () => {
             for (const url of urls) {
                 URL.revokeObjectURL(url);
@@ -145,9 +174,18 @@ async function collectFilesFromEntry(entry: FileSystemEntry): Promise<File[]> {
     return [];
 }
 
+export function shuffleSlides<T>(items: readonly T[]): T[] {
+    const result = [...items];
+    for (let i = result.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+    }
+    return result;
+}
+
 export async function extractFilesFromDataTransfer(
     dataTransfer: DataTransfer,
-): Promise<File[]> {
+): Promise<{ files: File[]; sourceLabel: string | null }> {
     const items = Array.from(dataTransfer.items);
     const entries = items
         .map((item) => item.webkitGetAsEntry?.() ?? null)
@@ -157,8 +195,12 @@ export async function extractFilesFromDataTransfer(
         const nested = await Promise.all(
             entries.map((entry) => collectFilesFromEntry(entry)),
         );
-        return nested.flat();
+        const sourceLabel =
+            entries.length === 1 && entries[0].isDirectory
+                ? `フォルダ: ${entries[0].name}`
+                : null;
+        return { files: nested.flat(), sourceLabel };
     }
 
-    return Array.from(dataTransfer.files);
+    return { files: Array.from(dataTransfer.files), sourceLabel: null };
 }
