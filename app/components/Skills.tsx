@@ -88,7 +88,7 @@ export function Skills() {
                     <p className="text-gray-400">
                         フロント, バック, RDBMS, S3
                         等組み合わせたインフラの運用経験があります。 主に GCP,
-                        AWS, K8S を、CDK を通して使っています。
+                        AWS を使っています。
                     </p>
                     {/* (imei) */}
                 </Card>
