@@ -1,6 +1,16 @@
 "use client";
 
-import Lightbox, { type Slide } from "yet-another-react-lightbox";
+import Lightbox, {
+    ControllerContext,
+    PLUGIN_SLIDESHOW,
+    createModule,
+    useController,
+    useLightboxDispatch,
+    useLightboxState,
+    type ComponentProps,
+    type PluginProps,
+    type Slide,
+} from "yet-another-react-lightbox";
 import Counter from "yet-another-react-lightbox/plugins/counter";
 import Fullscreen from "yet-another-react-lightbox/plugins/fullscreen";
 import Slideshow from "yet-another-react-lightbox/plugins/slideshow";
@@ -15,6 +25,7 @@ export interface SlideshowLightboxProps {
     open: boolean;
     close: () => void;
     slides: readonly Slide[];
+    shuffle: boolean;
     transition: TransitionMode;
     intervalMs: number;
     transitionMs: number;
@@ -24,19 +35,21 @@ export default function SlideshowLightbox({
     open,
     close,
     slides,
+    shuffle,
     transition,
     intervalMs,
     transitionMs,
 }: SlideshowLightboxProps) {
     const className = [
         styles.fitScreen,
+        shuffle && transition === "slide" && styles.randomSlide,
         transition === "fade" && styles.fade,
         transition === "zoom" && styles.zoom,
     ]
         .filter(Boolean)
         .join(" ");
 
-    const swipeDuration = transition === "slide" ? transitionMs : 0;
+    const swipeDuration = transition === "slide" && !shuffle ? transitionMs : 0;
 
     return (
         <Lightbox
@@ -45,7 +58,13 @@ export default function SlideshowLightbox({
             slides={slides}
             className={className}
             carousel={{ padding: 0 }}
-            plugins={[Slideshow, Fullscreen, Counter, Video]}
+            plugins={[
+                Slideshow,
+                ...(shuffle ? [RandomSlideshow] : []),
+                Fullscreen,
+                Counter,
+                Video,
+            ]}
             slideshow={{ autoplay: true, delay: intervalMs }}
             animation={{
                 swipe: swipeDuration,
@@ -58,5 +77,34 @@ export default function SlideshowLightbox({
                 },
             }}
         />
+    );
+}
+
+function RandomSlideshow({ addParent }: PluginProps) {
+    addParent(
+        PLUGIN_SLIDESHOW,
+        createModule("random-slideshow", RandomSlideshowController),
+    );
+}
+
+function RandomSlideshowController({ children }: ComponentProps) {
+    const controller = useController();
+    const dispatch = useLightboxDispatch();
+    const { slides } = useLightboxState();
+
+    function next() {
+        if (slides.length < 2) return;
+        // Jump directly so the random distance does not multiply swipe duration.
+        dispatch({
+            type: "swipe",
+            increment: 1 + Math.floor(Math.random() * (slides.length - 1)),
+            duration: 0,
+        });
+    }
+
+    return (
+        <ControllerContext value={{ ...controller, next }}>
+            {children}
+        </ControllerContext>
     );
 }

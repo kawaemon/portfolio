@@ -31,7 +31,7 @@ export function SlideshowTool() {
     const [error, setError] = useState<string | null>(null);
 
     const [transition, setTransition] = useState<TransitionMode>("slide");
-    const [intervalSeconds, setIntervalSeconds] = useState(5);
+    const [intervalSeconds, setIntervalSeconds] = useState(60);
     const [transitionMs, setTransitionMs] = useState(500);
     const [shuffle, setShuffle] = useState(false);
 
@@ -292,6 +292,7 @@ export function SlideshowTool() {
                     open={open}
                     close={() => setOpen(false)}
                     slides={orderedSlides}
+                    shuffle={shuffle}
                     transition={transition}
                     intervalMs={safeIntervalMs}
                     transitionMs={safeTransitionMs}

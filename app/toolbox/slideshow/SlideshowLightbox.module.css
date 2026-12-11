@@ -15,6 +15,20 @@
         ease;
 }
 
+.randomSlide :global(.yarl__slide_current) {
+    animation: slideshow-slide var(--yarl__slideshow_transition_duration, 500ms)
+        ease;
+}
+
+@keyframes slideshow-slide {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
+    }
+}
+
 @keyframes slideshow-fade {
     from {
         opacity: 0;
@@ -37,6 +51,7 @@
 
 @media (prefers-reduced-motion: reduce) {
     .fade :global(.yarl__slide_current),
+    .randomSlide :global(.yarl__slide_current),
     .zoom :global(.yarl__slide_current) {
         animation: none;
     }
