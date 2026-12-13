@@ -1,7 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { type ChangeEvent, type DragEvent, useEffect, useState } from "react";
+import {
+    type ChangeEvent,
+    type DragEvent,
+    useEffect,
+    useRef,
+    useState,
+} from "react";
 import type { Slide } from "yet-another-react-lightbox";
 import type { TransitionMode } from "./SlideshowLightbox";
 import {
@@ -26,6 +32,8 @@ const TRANSITION_OPTIONS: readonly { value: TransitionMode; label: string }[] =
 export function SlideshowTool() {
     const [loaded, setLoaded] = useState<LoadedSlides | null>(null);
     const [orderedSlides, setOrderedSlides] = useState<readonly Slide[]>([]);
+    const loadController = useRef<AbortController | null>(null);
+    const [loading, setLoading] = useState(false);
     const [open, setOpen] = useState(false);
     const [dragging, setDragging] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -41,20 +49,51 @@ export function SlideshowTool() {
         };
     }, [loaded]);
 
-    function loadFiles(files: readonly File[], sourceLabel?: string | null) {
+    useEffect(() => () => loadController.current?.abort(), []);
+
+    async function loadFiles(
+        files: readonly File[],
+        sourceLabel?: string | null,
+    ) {
         if (files.length === 0) return;
 
-        const next = buildSlidesFromFiles(files, sourceLabel);
-        if (next.slides.length === 0) {
-            next.cleanup();
-            setError("対応する画像・動画ファイルが見つかりませんでした。");
-            return;
-        }
-
+        loadController.current?.abort();
+        const controller = new AbortController();
+        loadController.current = controller;
+        setLoading(true);
         setError(null);
-        setLoaded(next);
-        setOrderedSlides(shuffle ? shuffleSlides(next.slides) : next.slides);
-        setOpen(true);
+        try {
+            const next = await buildSlidesFromFiles(
+                files,
+                sourceLabel,
+                controller.signal,
+            );
+            if (controller.signal.aborted) {
+                next.cleanup();
+                return;
+            }
+            if (next.slides.length === 0) {
+                next.cleanup();
+                setError("対応する画像・動画ファイルが見つかりませんでした。");
+                return;
+            }
+            setLoaded(next);
+            setOrderedSlides(
+                shuffle ? shuffleSlides(next.slides) : next.slides,
+            );
+            setOpen(true);
+        } catch {
+            if (!controller.signal.aborted) {
+                setError(
+                    "ファイルを読み込めませんでした。保存後に選び直してください。",
+                );
+            }
+        } finally {
+            if (loadController.current === controller) {
+                loadController.current = null;
+                setLoading(false);
+            }
+        }
     }
 
     function handleShuffleChange(checked: boolean) {
@@ -76,7 +115,7 @@ export function SlideshowTool() {
     function handleInputChange(event: ChangeEvent<HTMLInputElement>) {
         const files = event.target.files ? Array.from(event.target.files) : [];
         event.target.value = "";
-        loadFiles(files);
+        void loadFiles(files);
     }
 
     async function handleDrop(event: DragEvent<HTMLDivElement>) {
@@ -85,10 +124,13 @@ export function SlideshowTool() {
         const { files, sourceLabel } = await extractFilesFromDataTransfer(
             event.dataTransfer,
         );
-        loadFiles(files, sourceLabel);
+        await loadFiles(files, sourceLabel);
     }
 
     function handleClear() {
+        loadController.current?.abort();
+        loadController.current = null;
+        setLoading(false);
         setOpen(false);
         setLoaded(null);
         setOrderedSlides([]);
@@ -138,6 +180,12 @@ export function SlideshowTool() {
                 </p>
             </div>
 
+            {loading && (
+                <output className="block text-sm text-gray-400">
+                    ファイルを読み込んでいます…
+                </output>
+            )}
+
             {error && (
                 <p role="alert" className="text-sm text-red-300">
                     {error}
@@ -175,7 +223,7 @@ export function SlideshowTool() {
                 <div className="flex shrink-0 gap-2">
                     <button
                         type="button"
-                        disabled={!loaded}
+                        disabled={!loaded || loading}
                         onClick={handlePlay}
                         className="rounded-md border border-sky-300/70 bg-sky-300/15 px-3 py-1.5 font-medium text-sky-200 enabled:cursor-pointer enabled:hover:border-sky-300 enabled:hover:bg-sky-300/25 disabled:border-gray-700 disabled:bg-transparent disabled:text-gray-500"
                     >

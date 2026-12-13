@@ -1,4 +1,5 @@
 import type { Slide } from "yet-another-react-lightbox";
+import { normalizePngExif } from "./png";
 
 const IMAGE_EXTENSIONS = new Set([
     "jpg",
@@ -68,10 +69,11 @@ function detectSourceLabel(files: readonly File[]): string | null {
     return null;
 }
 
-export function buildSlidesFromFiles(
+export async function buildSlidesFromFiles(
     files: readonly File[],
     fallbackSourceLabel?: string | null,
-): LoadedSlides {
+    signal?: AbortSignal,
+): Promise<LoadedSlides> {
     const supported = files
         .map((file) => ({ file, kind: getMediaKind(file) }))
         .filter(
@@ -89,35 +91,51 @@ export function buildSlidesFromFiles(
     let imageCount = 0;
     let videoCount = 0;
 
-    const slides: Slide[] = supported.map(({ file, kind }) => {
-        const src = URL.createObjectURL(file);
-        urls.push(src);
+    const cleanup = () => {
+        for (const url of urls) URL.revokeObjectURL(url);
+    };
+    const slides: Slide[] = [];
 
-        if (kind === "video") {
-            videoCount += 1;
-            const ext = getExtension(file.name);
-            return {
-                type: "video",
-                sources: [
-                    {
-                        src,
-                        type:
-                            file.type || VIDEO_MIME_BY_EXT[ext] || "video/mp4",
-                    },
-                ],
-                autoPlay: true,
-                muted: true,
-                controls: true,
-                playsInline: true,
-            };
+    try {
+        for (const { file, kind } of supported) {
+            signal?.throwIfAborted();
+            const source =
+                kind === "image" &&
+                (file.type === "image/png" || getExtension(file.name) === "png")
+                    ? await normalizePngExif(file, signal)
+                    : file;
+            signal?.throwIfAborted();
+            const src = URL.createObjectURL(source);
+            urls.push(src);
+
+            if (kind === "video") {
+                videoCount += 1;
+                const ext = getExtension(file.name);
+                slides.push({
+                    type: "video",
+                    sources: [
+                        {
+                            src,
+                            type:
+                                file.type ||
+                                VIDEO_MIME_BY_EXT[ext] ||
+                                "video/mp4",
+                        },
+                    ],
+                    autoPlay: true,
+                    muted: true,
+                    controls: true,
+                    playsInline: true,
+                });
+            } else {
+                imageCount += 1;
+                slides.push({ src, alt: file.name });
+            }
         }
-
-        imageCount += 1;
-        return {
-            src,
-            alt: file.name,
-        };
-    });
+    } catch (error) {
+        cleanup();
+        throw error;
+    }
 
     const sourceLabel =
         detectSourceLabel(supported.map(({ file }) => file)) ??
@@ -129,11 +147,7 @@ export function buildSlidesFromFiles(
         imageCount,
         videoCount,
         sourceLabel,
-        cleanup: () => {
-            for (const url of urls) {
-                URL.revokeObjectURL(url);
-            }
-        },
+        cleanup,
     };
 }
 
