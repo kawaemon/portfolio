@@ -51,6 +51,29 @@ export default function Toolbox() {
                     </Link>
                 </li>
                 <li>
+                    <Link
+                        href="/toolbox/video-editor"
+                        className="group block rounded-lg border border-gray-700 p-5 hover:border-gray-400 focus-visible:outline-2 focus-visible:outline-offset-4"
+                    >
+                        <span
+                            aria-hidden="true"
+                            className="flex h-32 flex-col items-center justify-center gap-2 text-gray-400"
+                        >
+                            <span className="flex w-44 items-center gap-1 rounded border border-gray-600 p-1.5">
+                                <span className="h-5 flex-1 rounded-sm border border-sky-300/60 bg-sky-300/15" />
+                                <span className="h-6 w-0.5 bg-white" />
+                                <span className="h-5 w-16 rounded-sm border border-gray-600 bg-gray-800" />
+                            </span>
+                            <span className="font-mono text-xs text-gray-400">
+                                cut · concat · MP4
+                            </span>
+                        </span>
+                        <span className="flex items-center justify-between border-t border-gray-700 pt-4 font-semibold text-white">
+                            Video Editor <span aria-hidden="true">→</span>
+                        </span>
+                    </Link>
+                </li>
+                <li>
                     <a
                         href="https://kawaemon.github.io/ios-xr-switch-config-builder/"
                         target="_blank"
